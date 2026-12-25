@@ -20,7 +20,7 @@ using TMPro;
 
 namespace TaskListLocations;
 
-[BepInPlugin("com.passass.tasklistlocations", "TaskListLocations", "1.0.0")]
+[BepInPlugin("com.passass.tasklistlocations", "TaskListLocations", "2.0.0")]
 [BepInDependency("com.SPT.core", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("xyz.drakia.tasklistfixes", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
