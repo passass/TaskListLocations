@@ -1,11 +1,10 @@
-﻿using EFT;
-using System;
+﻿using System;
 using System.Linq;
 using System.Reflection;
 
-namespace Passass.TaskListLocations
+namespace TaskListLocations
 {
-    public static class Utils
+    public static class ClassUtils
     {
         public static string Capitalize(string input)
         {
@@ -125,7 +124,6 @@ namespace Passass.TaskListLocations
         }
         public static BindingFlags FieldTypes = BindingFlags.Public | BindingFlags.NonPublic |
         BindingFlags.Instance | BindingFlags.Static;
-        public static string GetLocalizedText(string text) => text.Localized();
 
         public static bool NamespaceExists(string namespaceName)
         {

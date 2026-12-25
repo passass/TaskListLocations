@@ -20,7 +20,7 @@
     "type": "stash"
   },
   "5c0bde0986f77479cf22c2f8": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5704e3c2d2720bac5b8b4567",
       "5704e5fad2720bc05b8b4567",
@@ -48,7 +48,7 @@
     "type": "any_location"
   },
   "5c0d4c12d09282029f539173": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5704e3c2d2720bac5b8b4567",
       "56f40101d2720b2a4d8b45d6",
@@ -59,7 +59,7 @@
     ]
   },
   "5c0d4e61d09282029f53920e": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5704e3c2d2720bac5b8b4567",
       "56f40101d2720b2a4d8b45d6",
@@ -166,7 +166,7 @@
     "type": "find_in_raid"
   },
   "60e71b62a0beca400d69efc4": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "55f2d3fd4bdc2d5f408b4567",
       "56f40101d2720b2a4d8b45d6",
@@ -300,7 +300,7 @@
     "type": "any_location"
   },
   "63a9b36cc31b00242d28a99f": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "55f2d3fd4bdc2d5f408b4567",
       "5714dc692459777137212e12",
@@ -326,7 +326,7 @@
     "type": "any_location"
   },
   "649567f359eab30d1b7c9585": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5704e554d2720bac5b8b456e",
       "55f2d3fd4bdc2d5f408b4567",
@@ -748,7 +748,7 @@
     ]
   },
   "66d9cbb67b491f9d5304f6e6": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5714dc692459777137212e12",
       "5714dc692459777137212e12",
@@ -837,7 +837,7 @@
     ]
   },
   "67040cae4ac6d9c18c0ade2c": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5704e4dad2720bb55b8b4567",
       "5704e554d2720bac5b8b456e",
@@ -940,7 +940,7 @@
     "type": "any_location"
   },
   "675031e1f300496cc4104450": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5704e4dad2720bb55b8b4567",
       "56f40101d2720b2a4d8b45d6",
@@ -997,7 +997,7 @@
     "type": "any_location"
   },
   "67a0964e972c11a3f507731b": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "653e6760052c01c1c805532f",
       "5714dbc024597771384a510d",
@@ -1313,7 +1313,7 @@
     "type": "stash"
   },
   "69ff7ff09e5668620adf01f2": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5b0fc42d86f7744a585f9105",
       "55f2d3fd4bdc2d5f408b4567",
@@ -1725,7 +1725,7 @@
     "type": "any_location"
   },
   "674727f9beeec883a8b733e4": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "56f40101d2720b2a4d8b45d6",
       "5704e5fad2720bc05b8b4567",
@@ -2263,7 +2263,7 @@
     "type": "find_in_raid"
   },
   "6812590e15f6bcbc89c75b34": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "56f40101d2720b2a4d8b45d6",
       "56f40101d2720b2a4d8b45d6",
@@ -2389,7 +2389,7 @@
     ]
   },
   "680e21a059d722e8adfef054": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "56f40101d2720b2a4d8b45d6",
       "56f40101d2720b2a4d8b45d6",
@@ -2507,7 +2507,7 @@
     "type": "any_location"
   },
   "ef7f6b9bc3c572f9a2752076": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "56f40101d2720b2a4d8b45d6",
       "55f2d3fd4bdc2d5f408b4567",
@@ -3037,7 +3037,7 @@
     "type": "find_in_raid"
   },
   "668858720221bbe5f306b447": {
-    "type": "many_location",
+    "type": "locations",
     "locations": [
       "5704e3c2d2720bac5b8b4567",
       "56f40101d2720b2a4d8b45d6",
@@ -3257,5 +3257,103 @@
   },
   "66885a3d0221bbe5f306b9cf": {
     "type": "stash"
+  },
+  "600302d73b897b11364cd161": {
+    "type": "locations",
+    "locations": [
+      "5704e3c2d2720bac5b8b4567"
+    ]
+  },
+  "5979f8bb86f7743ec214c7a6": {
+    "type": "locations",
+    "locations": [
+      "56f40101d2720b2a4d8b45d6"
+    ]
+  },
+  "66aa61663aa37705c5024277": {
+    "type": "locations",
+    "locations": [
+      "5714dc692459777137212e12",
+      "5714dbc024597771384a510d"
+    ]
+  },
+  "66aa58245ab22944110db6e9": {
+    "type": "locations",
+    "locations": [
+      "653e6760052c01c1c805532f",
+      "5714dc692459777137212e12"
+    ]
+  },
+  "66ab970848ddbe9d4a0c49a8": {
+    "type": "locations",
+    "locations": [
+      "5704e3c2d2720bac5b8b4567",
+      "5704e5fad2720bc05b8b4567"
+    ]
+  },
+  "6193850f60b34236ee0483de": {
+    "type": "locations",
+    "locations": [
+      "5704e4dad2720bb55b8b4567"
+    ]
+  },
+  "66aba85403e0ee3101042877": {
+    "type": "locations",
+    "locations": [
+      "5714dc692459777137212e12",
+      "5b0fc42d86f7744a585f9105"
+    ]
+  },
+  "66ab9da7eb102b9bcd08591c": {
+    "type": "locations",
+    "locations": [
+      "5704e4dad2720bb55b8b4567",
+      "5704e554d2720bac5b8b456e"
+    ]
+  },
+  "64f5deac39e45b527a7c4232": {
+    "type": "locations",
+    "locations": [
+      "5704e4dad2720bb55b8b4567"
+    ]
+  },
+  "63a5cf262964a7488f5243ce": {
+    "type": "locations",
+    "locations": [
+      "5714dc692459777137212e12"
+    ]
+  },
+  "5d25aed386f77442734d25d2": {
+    "type": "locations",
+    "locations": [
+      "5704e3c2d2720bac5b8b4567"
+    ]
+  },
+  "6574e0dedc0d635f633a5805": {
+    "type": "locations",
+    "locations": [
+      "5704e554d2720bac5b8b456e"
+    ]
+  },
+  "669fa3a40c828825de06d6a1": {
+    "type": "locations",
+    "locations": [
+      "55f2d3fd4bdc2d5f408b4567",
+      "59fc81d786f774390775787e"
+    ]
+  },
+  "675c1ff1a757ddd00404f0aa": {
+    "type": "locations",
+    "locations": [
+      "56f40101d2720b2a4d8b45d6"
+    ]
+  },
+  "66aa74571e5e199ecd094f18": {
+    "type": "locations",
+    "locations": [
+      "56f40101d2720b2a4d8b45d6",
+      "55f2d3fd4bdc2d5f408b4567",
+      "59fc81d786f774390775787e"
+    ]
   }
 }
