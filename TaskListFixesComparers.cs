@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
+using BepInEx.Unity.IL2CPP;
 using EFT;
 using EFT.Quests;
 using HarmonyLib;
@@ -11,91 +12,102 @@ namespace TaskListLocations;
 
 class TaskListFixesComparers : ModulePatch
 {
-    protected override MethodBase GetTargetMethod()
-    {
-        return AccessTools.Method(
-            QuestLocationComparer
-            , "Compare"
-        );
-    }
-
     static Plugin PluginInstance;
     static Type QuestLocationComparer;
     static Type Settings;
+    static Type QuestSortEntry;
+    static FieldInfo questField;
+    static PropertyInfo isCurrentLocationProperty;
 
     public static void InitTypes(Plugin plugin)
     {
         PluginInstance = plugin;
-        QuestLocationComparer = ClassUtils.GetInternalType("DrakiaXYZ.TaskListFixes.Comparers.QuestLocationComparer");
-        Settings = ClassUtils.GetInternalType("DrakiaXYZ.TaskListFixes.Settings");
+
+        if (ClassUtils.IsPluginLoaded("xyz.drakia.tasklistfixes", out var info))
+        {
+            var targetAssembly = info.Instance.GetType().Assembly;
+
+            QuestLocationComparer = targetAssembly.GetType("DrakiaXYZ.TaskListFixes.Comparers.QuestLocationComparer");
+            Settings = targetAssembly.GetType("DrakiaXYZ.TaskListFixes.Settings");
+            QuestSortEntry = targetAssembly.GetType("DrakiaXYZ.TaskListFixes.QuestSortEntry");
+
+            if (QuestSortEntry != null)
+            {
+                questField = AccessTools.Field(QuestSortEntry, "quest");
+                isCurrentLocationProperty = AccessTools.Property(QuestSortEntry, "IsCurrentLocation");
+            }
+        }
     }
 
-    public static bool HandleNullOrEqualQuestCompare(Quest quest1, Quest quest2, out int result)
+    protected override MethodBase GetTargetMethod()
     {
-        if (quest1 == quest2)
-        {
-            result = 0;
-            return true;
-        }
-
-        if (quest1 == null)
-        {
-            result = -1;
-            return true;
-        }
-
-        if (quest2 == null)
-        {
-            result = 1;
-            return true;
-        }
-
-        result = 0;
-        return false;
+        return AccessTools.Method(QuestLocationComparer, "Compare", new[] { QuestSortEntry, QuestSortEntry });
     }
-    public static int sortCompare(
-        string ___locationId,
-        Quest quest1,
-        Quest quest2)
+
+    private static Quest GetQuest(object entry)
     {
-        if (HandleNullOrEqualQuestCompare(quest1, quest2, out int is_equal_result))
+        if (entry == null || questField == null) return null;
+        return questField.GetValue(entry) as Quest;
+    }
+
+    private static bool GetIsCurrentLocation(object entry)
+    {
+        if (entry == null || isCurrentLocationProperty == null) return false;
+        return (bool)isCurrentLocationProperty.GetValue(entry);
+    }
+
+    private static bool GetBoolSetting(string name, bool defaultValue)
+    {
+        if (Settings == null) return defaultValue;
+        try
         {
-            return is_equal_result;
+            return (bool)ClassUtils.GetValueByPath(Settings, name + ".Value");
         }
+        catch
+        {
+            return defaultValue;
+        }
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(ref int __result, object[] __args)
+    {
+        try
+        {
+            __result = sortCompare(__args[0], __args[1]);
+            return false;
+        }
+        catch (Exception e)
+        {
+            PluginInstance?.Log?.LogError(e);
+            return true;
+        }
+    }
+
+    public static int sortCompare(object entry1, object entry2)
+    {
+        if (entry1 == entry2) return 0;
+        if (entry1 == null) return -1;
+        if (entry2 == null) return 1;
+
+        bool isCurrent1 = GetIsCurrentLocation(entry1);
+        bool isCurrent2 = GetIsCurrentLocation(entry2);
+        if (isCurrent1 != isCurrent2)
+        {
+            return isCurrent1 ? -1 : 1;
+        }
+
+        Quest quest1 = GetQuest(entry1);
+        Quest quest2 = GetQuest(entry2);
+        if (quest1 == null && quest2 == null) return 0;
+        if (quest1 == null) return -1;
+        if (quest2 == null) return 1;
+        if (quest1.Pointer == quest2.Pointer) return 0;
 
         QuestLocation location1 = QuestLocation.FromQuestClass(quest1);
         QuestLocation location2 = QuestLocation.FromQuestClass(quest2);
 
-        bool quest1HasLocation = IsQuestMatchesLocation(quest1, location1, ___locationId);
-        bool quest2HasLocation = IsQuestMatchesLocation(quest2, location2, ___locationId);
-
-        if (quest1HasLocation != quest2HasLocation)
-        {
-            return quest1HasLocation ? 1 : -1;
-        }
-
         return SortByOtherCriteria(quest1, quest2, location1, location2);
-    }
-
-    private static bool IsQuestMatchesLocation(
-        Quest quest,
-        QuestLocation location,
-        string locationId)
-    {
-        if (location == null)
-            return false;
-
-        if (quest.Template.LocationId == locationId)
-            return true;
-
-        if (location.Type == QuestLocation.QuestType.Locations &&
-            location.Locations != null &&
-            location.Locations.Contains(locationId))
-        {
-            return true;
-        }
-
-        return false;
     }
 
     private static int SortByOtherCriteria(
@@ -104,21 +116,21 @@ class TaskListFixesComparers : ModulePatch
         QuestLocation location1,
         QuestLocation location2)
     {
+        int priority1 = location1.GetLocationPriority();
+        int priority2 = location2.GetLocationPriority();
+
+        if (priority1 != priority2)
+            return priority1.CompareTo(priority2);
+
         if (location1 == null && location2 == null)
         {
             return SortByTraderNameTime(quest1, quest2);
         }
 
-        if (location1 == null && location2 != null)
-            return 1;
-        if (location1 != null && location2 == null)
-            return -1;
-
-        int priority1 = GetLocationPriority(location1);
-        int priority2 = GetLocationPriority(location2);
-
-        if (priority1 != priority2)
-            return priority1.CompareTo(priority2);
+        if (location1 == null || location2 == null)
+        {
+            return location1 == null ? 1 : -1;
+        }
 
         if (location1.Type == location2.Type)
         {
@@ -127,7 +139,6 @@ class TaskListFixesComparers : ModulePatch
             {
                 string locName1 = (location1.Locations[0] + " Name").Localized();
                 string locName2 = (location2.Locations[0] + " Name").Localized();
-
                 int locCompare = string.CompareOrdinal(locName1, locName2);
                 if (locCompare != 0)
                     return locCompare;
@@ -146,8 +157,9 @@ class TaskListFixesComparers : ModulePatch
     {
         string traderId1 = quest1.Template.TraderId;
         string traderId2 = quest2.Template.TraderId;
-        bool isGroupLocByTrader = (bool)ClassUtils.GetValueByPath(Settings, "GroupLocByTrader.Value");
-        bool isSubSortByName = (bool)ClassUtils.GetValueByPath(Settings, "SubSortByName.Value");
+
+        bool isGroupLocByTrader = GetBoolSetting("GroupLocByTrader", true);
+        bool isSubSortByName = GetBoolSetting("SubSortByName", true);
 
         if (isGroupLocByTrader && traderId1 != traderId2)
         {
@@ -160,6 +172,7 @@ class TaskListFixesComparers : ModulePatch
         {
             string questName1 = (quest1.Template.Id + " name").Localized();
             string questName2 = (quest2.Template.Id + " name").Localized();
+
             if (questName1 != questName2)
             {
                 return string.CompareOrdinal(questName1, questName2);
@@ -169,41 +182,5 @@ class TaskListFixesComparers : ModulePatch
         return quest1.StartTime.CompareTo(quest2.StartTime);
     }
 
-    private static int GetLocationPriority(QuestLocation quest)
-    {
-        var type = quest.Type;
-        switch (type)
-        {
-            case QuestLocation.QuestType.Locations:
-                if (quest.IsManyLocation())
-                    return 3;
-                return 0;
-            case QuestLocation.QuestType.LocationExcluding:
-                return 0;
-            case QuestLocation.QuestType.Stash:
-                return 1;
-            case QuestLocation.QuestType.FindInRaid:
-                return 2;
-            case QuestLocation.QuestType.AnyLocation:
-                return 4;
-            default:
-                return 5;
-        }
-    }
-
-    [PatchPrefix]
-    public static bool PatchPrefix(
-        ref int __result
-        , ref string ___locationId
-        , Quest quest1
-        , Quest quest2
-    )
-    {
-        __result = sortCompare(
-            ___locationId
-            , quest1
-            , quest2
-        );
-        return false;
-    }
+    
 }

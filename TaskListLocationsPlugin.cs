@@ -20,7 +20,7 @@ using TMPro;
 
 namespace TaskListLocations;
 
-[BepInPlugin("com.passass.tasklistlocations", "TaskListLocations", "2.0.0")]
+[BepInPlugin("com.passass.tasklistlocations", "TaskListLocations", "2.0.1")]
 [BepInDependency("com.SPT.core", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("xyz.drakia.tasklistfixes", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
@@ -37,7 +37,7 @@ public class Plugin : BasePlugin
         SetMarkMaskPatch markMaskPatchInstance = new();
         markMaskPatchInstance.Enable();
 
-        if (ClassUtils.NamespaceExists("DrakiaXYZ.TaskListFixes.Comparers"))
+        if (ClassUtils.IsPluginLoaded("xyz.drakia.tasklistfixes"))
         {
             TaskListFixesComparers testPatch = new();
             TaskListFixesComparers.InitTypes(this);
@@ -111,6 +111,30 @@ public class QuestLocation
         }
 
         return null;
+    }
+
+    public int GetLocationPriority()
+    {
+        var type = Type;
+        switch (type)
+        {
+            case QuestLocation.QuestType.Locations:
+                if (Locations == null)
+                    return 0;
+                if (Locations.Count > 1)
+                    return 1;
+                return 0;
+            case QuestLocation.QuestType.LocationExcluding:
+                return 4;
+            case QuestLocation.QuestType.Stash:
+                return 2;
+            case QuestLocation.QuestType.FindInRaid:
+                return 3;
+            case QuestLocation.QuestType.AnyLocation:
+                return 5;
+            default:
+                return 6;
+        }
     }
 
     public enum QuestType

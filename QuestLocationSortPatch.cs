@@ -11,14 +11,12 @@ namespace TaskListLocations;
 
 internal static class QuestSortOptions
 {
-    // раньше читались из DrakiaXYZ.TaskListFixes.Settings
     public static bool GroupLocByTrader = false;
     public static bool SubSortByName = true;
 }
 
 internal static class QuestLocationSort
 {
-    // кэши локализации: Compare вызывается O(n log n) раз
     static readonly Dictionary<string, string> TraderCache = new();
     static readonly Dictionary<string, string> QuestCache = new();
 
@@ -32,7 +30,7 @@ internal static class QuestLocationSort
         var l1 = QuestLocation.FromQuestClass(q1);
         var l2 = QuestLocation.FromQuestClass(q2);
 
-        int p1 = Priority(l1), p2 = Priority(l2);
+        int p1 = l1.GetLocationPriority(), p2 = l2.GetLocationPriority();
         if (p1 != p2) return p1.CompareTo(p2);
 
         int c = string.CompareOrdinal(Text(l1), Text(l2));
@@ -51,22 +49,6 @@ internal static class QuestLocationSort
         }
 
         return q1.StartTime.CompareTo(q2.StartTime);
-    }
-
-    static int Priority(QuestLocation l)
-    {
-        if (l == null) return 5;
-        switch (l.Type)
-        {
-            case QuestLocation.QuestType.Locations:
-                // безопасный аналог IsManyLocation() — без NRE при Locations == null
-                return (l.Locations != null && l.Locations.Count >= 5) ? 3 : 0;
-            case QuestLocation.QuestType.LocationExcluding: return 0;
-            case QuestLocation.QuestType.Stash: return 1;
-            case QuestLocation.QuestType.FindInRaid: return 2;
-            case QuestLocation.QuestType.AnyLocation: return 4;
-            default: return 5;
-        }
     }
 
     static string Text(QuestLocation l) => l == null ? "" : (l.GetLocalized() ?? "");

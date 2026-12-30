@@ -1,54 +1,5 @@
 ﻿namespace TaskListLocations;
 
-//using System;
-//using System.Collections.Generic;
-//using System.Reflection;
-//using EFT.Quests;
-//using EFT.UI;
-//using HarmonyLib;
-//using SPTushonka.Reflection.Patching;
-//using System.Linq;
-//static class LocationOverride
-//{
-//    public static readonly Dictionary<IntPtr, string> Wanted = [];
-
-//    public static void Apply(NotesTask task)
-//    {
-//        if (!Wanted.TryGetValue(task.Pointer, out var text)) return;
-//        var label = task._locationLabel;
-//        if (label == null) return;
-//        if (label.text != text)
-//        {
-//            label.text = text;
-//            label.ForceMeshUpdate(true, true);
-//        }
-//    }
-//}
-
-//class NotesTaskPatch : ModulePatch
-//{
-//    protected override MethodBase GetTargetMethod()
-//        => AccessTools.Method(typeof(NotesTask), nameof(NotesTask.Show));
-
-//    [PatchPostfix]
-//    public static void Postfix(Quest quest, NotesTask __instance)
-//    {
-//        var loc = QuestLocation.FromQuestClass(quest);
-//        if (loc == null) return;
-//        LocationOverride.Wanted[__instance.Pointer] = loc.GetLocalized();
-//        LocationOverride.Apply(__instance);
-//    }
-//}
-
-//class MarkMaskPatch : ModulePatch
-//{
-//    protected override MethodBase GetTargetMethod()
-//        => AccessTools.Method(typeof(NotesTask), nameof(NotesTask.SetMarkMask));
-
-//    [PatchPostfix]
-//    public static void Postfix(NotesTask __instance) => LocationOverride.Apply(__instance);
-//}
-
 using System;
 using System.Linq;
 using System.Reflection;
@@ -96,14 +47,12 @@ static class MarkWrapperSync
                     string.Join(", ", _strProps.Select(p => p.Name)));
             }
 
-            // берём только обёртку нашего лейбла
             bool mine = _labelProps.Any(p =>
                 (p.GetValue(w) as Il2CppObjectBase)?.Pointer == label.Pointer);
             if (!mine) continue;
 
             foreach (var p in _strProps)
             {
-                // ★ страховка: это точно кэш исходного текста, а не шаблон/что-то ещё
                 if ((string)p.GetValue(w) != originalText) continue;
                 p.SetValue(w, text);
             }
@@ -134,7 +83,7 @@ class NotesTaskPatch : ModulePatch
         var label = task._locationLabel;
         if (label == null) return;
 
-        string original = label.text;      // ★ снять ДО записи
+        string original = label.text;
         label.text = text;
         label.ForceMeshUpdate(true, true);
 
@@ -155,6 +104,8 @@ class SetMarkMaskPatch : ModulePatch
             var q = __instance._quest;
             if (q != null) NotesTaskPatch.Apply(__instance, q);
         }
-        catch (Exception e) { Plugin.Instance.Log.LogError(e); }
+        catch (Exception e) {
+            Plugin.Instance.Log.LogError(e);
+        }
     }
 }
