@@ -12,6 +12,7 @@
     <Configurations>Debug;Release;Package</Configurations>
     <Version>$(AssemblyVersion)</Version>
 	<TarkovDir>E:\EFT_1_3_5_1\</TarkovDir>
+	<Nullable>enable</Nullable>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Package|AnyCPU'">

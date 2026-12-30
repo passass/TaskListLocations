@@ -52,7 +52,7 @@ public class Plugin : BasePlugin
 
 public class QuestLocation
 {
-    private static Dictionary<string, QuestLocation> questLocations { get; set; } = null;
+    private static Dictionary<string, QuestLocation> questLocations { get; set; } = [];
 
     private static readonly JsonSerializerOptions JsonOptions = CreateOptions();
 
@@ -73,7 +73,7 @@ public class QuestLocation
     {
         try
         {
-            string PluginFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            string PluginFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
             string QuestsPath = Path.Combine(PluginFolder, "quests.json");
             string jsonString = File.ReadAllText(QuestsPath);
 
@@ -88,7 +88,7 @@ public class QuestLocation
         }
     }
 
-    public static QuestLocation FromQuestClass(Quest Quest)
+    public static QuestLocation? FromQuestClass(Quest Quest)
     {
         if (questLocations.TryGetValue(Quest.Id, out QuestLocation value))
         {
@@ -159,10 +159,10 @@ public class QuestLocation
     public QuestType Type { get; set; }
 
     [JsonPropertyName("locations")]
-    public List<string> Locations { get; set; } = null;
+    public List<string> Locations { get; set; } = [];
 
     [JsonIgnore]
-    public string LocalizedText { get; set; } = null;
+    public string? LocalizedText { get; set; } = null;
 
     public bool IsManyLocation() => Type == QuestType.Locations && Locations != null && Locations.Count >= 5;
 
@@ -207,7 +207,7 @@ public class QuestLocation
                 LocalizedText = "any Name".Localized();
                 break;
         }
-        return LocalizedText;
+        return LocalizedText!;
     }
 }
 

@@ -30,7 +30,12 @@ internal static class QuestLocationSort
         var l1 = QuestLocation.FromQuestClass(q1);
         var l2 = QuestLocation.FromQuestClass(q2);
 
-        int p1 = l1.GetLocationPriority(), p2 = l2.GetLocationPriority();
+        if (l1 is null && l2 is null) return 0;
+        if (l1 is null) return -1;
+        if (l2 is null) return 1;
+
+        int p1 = l1.GetLocationPriority();
+        int p2 = l2.GetLocationPriority();
         if (p1 != p2) return p1.CompareTo(p2);
 
         int c = string.CompareOrdinal(Text(l1), Text(l2));
